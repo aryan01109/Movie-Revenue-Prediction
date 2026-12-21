@@ -1,0 +1,8 @@
+[project]
+name = "movie-revenue-intelligence-ai"
+version = "2.0.0"
+description = "MRIA — Movie Revenue Intelligence AI FastAPI backend"
+requires-python = ">=3.11"
+
+[tool.vercel]
+entrypoint = "api_server:app"
