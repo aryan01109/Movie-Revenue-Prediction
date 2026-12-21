@@ -18,15 +18,37 @@ Conducts NLP Ablation Study (With NLP vs Without NLP).
 
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple, Union
-import joblib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-import xgboost as xgb
-import lightgbm as lgb
-import torch
-import torch.nn as nn
-from torch.utils.data import Dataset, DataLoader
+
+try:
+    import joblib
+except ImportError:
+    joblib = None
+
+try:
+    from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+except ImportError:
+    mean_absolute_error = mean_squared_error = r2_score = None
+
+try:
+    import xgboost as xgb
+except ImportError:
+    xgb = None
+
+try:
+    import lightgbm as lgb
+except ImportError:
+    lgb = None
+
+try:
+    import torch
+    import torch.nn as nn
+    from torch.utils.data import Dataset, DataLoader
+except ImportError:
+    torch = nn = None
+    Dataset = object
+    DataLoader = None
 
 from config.settings import SAVED_MODELS_DIR, PROCESSED_DATA_DIR, TRAIN_MAX_YEAR, VAL_MIN_YEAR, VAL_MAX_YEAR
 
@@ -77,7 +99,7 @@ class MovieRevenueFusionDataset(Dataset):
         return self.X_tabular[idx], self.y_log[idx]
 
 
-class PyTorchFusionNetwork(nn.Module):
+class PyTorchFusionNetwork(nn.Module if nn is not None else object):
     """
     Deep Neural Network fusing tabular structured signals and dense NLP embeddings.
     Includes BatchNorm, Dropout, LayerNorm, and Residual skip connection.
@@ -125,16 +147,12 @@ class TrivialBudgetBaseline:
         self.multiplier = float(np.median(y_usd / np.clip(budgets, 100_000, None)))
 
     def predict(self, X: pd.DataFrame) -> np.ndarray:
-<<<<<<< HEAD
         if "budget_adj" in X.columns:
             budgets = X["budget_adj"].values
         elif "budget" in X.columns:
             budgets = X["budget"].values
         else:
             budgets = np.full(len(X), 50_000_000.0)
-=======
-        budgets = X["budget_adj"].values
->>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         pred_usd = budgets * self.multiplier
         return np.log1p(np.clip(pred_usd, 0, None))
 
@@ -147,9 +165,9 @@ class Stage1BaseEnsemble:
     """Master container managing trained XGBoost, LightGBM, and PyTorch models."""
 
     def __init__(self):
-        self.xgb_model: Optional[xgb.XGBRegressor] = None
-        self.lgb_model: Optional[lgb.LGBMRegressor] = None
-        self.nn_model: Optional[PyTorchFusionNetwork] = None
+        self.xgb_model: Optional[Any] = None
+        self.lgb_model: Optional[Any] = None
+        self.nn_model: Optional[Any] = None
         self.trivial_model = TrivialBudgetBaseline()
         self.feature_columns: List[str] = []
         self.scaler = None
@@ -172,29 +190,24 @@ class Stage1BaseEnsemble:
     def load(self, directory: Path = SAVED_MODELS_DIR) -> bool:
         """Deserializes models from disk."""
         try:
-            if (directory / "xgb_model.json").exists():
+            if xgb is not None and (directory / "xgb_model.json").exists():
                 self.xgb_model = xgb.XGBRegressor()
                 self.xgb_model.load_model(str(directory / "xgb_model.json"))
-            if (directory / "lgb_model.joblib").exists():
+            if joblib is not None and (directory / "lgb_model.joblib").exists():
                 self.lgb_model = joblib.load(directory / "lgb_model.joblib")
-            if (directory / "feature_columns.joblib").exists():
+            if joblib is not None and (directory / "feature_columns.joblib").exists():
                 self.feature_columns = joblib.load(directory / "feature_columns.joblib")
-            if (directory / "feature_scaler.joblib").exists():
+            if joblib is not None and (directory / "feature_scaler.joblib").exists():
                 self.scaler = joblib.load(directory / "feature_scaler.joblib")
-            if (directory / "pytorch_fusion.pt").exists() and self.feature_columns:
+            if torch is not None and (directory / "pytorch_fusion.pt").exists() and self.feature_columns:
                 self.nn_model = PyTorchFusionNetwork(len(self.feature_columns))
                 self.nn_model.load_state_dict(torch.load(directory / "pytorch_fusion.pt", map_location="cpu"))
                 self.nn_model.eval()
-            if (directory / "trivial_baseline.joblib").exists():
+            if joblib is not None and (directory / "trivial_baseline.joblib").exists():
                 self.trivial_model = joblib.load(directory / "trivial_baseline.joblib")
-<<<<<<< HEAD
             loaded_any = any(m is not None for m in (self.xgb_model, self.lgb_model, self.nn_model))
             self.is_fitted = loaded_any
             return loaded_any
-=======
-            self.is_fitted = True
-            return True
->>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         except Exception as e:
             print(f"Error loading models from {directory}: {e}")
             return False

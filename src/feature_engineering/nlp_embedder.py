@@ -8,16 +8,25 @@ and extracts sentiment, story archetypes, and audience categories.
 
 from pathlib import Path
 import re
-<<<<<<< HEAD
 import hashlib
-=======
->>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
 from typing import Dict, Any, List, Optional, Tuple, Union
-import joblib
 import numpy as np
 import pandas as pd
-from sklearn.decomposition import PCA
-from sentence_transformers import SentenceTransformer
+
+try:
+    import joblib
+except ImportError:
+    joblib = None
+
+try:
+    from sklearn.decomposition import PCA
+except ImportError:
+    PCA = None
+
+try:
+    from sentence_transformers import SentenceTransformer
+except ImportError:
+    SentenceTransformer = None
 
 from config.settings import SAVED_MODELS_DIR
 
@@ -45,17 +54,16 @@ class SynopsisNLPEmbedder:
 
     def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
         self.model_name = model_name
-        self._text_model: Optional[SentenceTransformer] = None
-        self.pca: Optional[PCA] = None
+        self._text_model: Optional[Any] = None
+        self.pca: Optional[Any] = None
         self.pca_path = SAVED_MODELS_DIR / "synopsis_pca.joblib"
         self._archetype_embeddings: Optional[Dict[str, np.ndarray]] = None
-<<<<<<< HEAD
         self._synopsis_cache: Dict[str, Dict[str, Any]] = {}
-=======
->>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
 
     @property
-    def text_model(self) -> SentenceTransformer:
+    def text_model(self) -> Optional[Any]:
+        if SentenceTransformer is None:
+            return None
         if self._text_model is None:
             self._text_model = SentenceTransformer(self.model_name)
         return self._text_model
@@ -115,9 +123,9 @@ class SynopsisNLPEmbedder:
         print(f"Saved PCA transformer to {self.pca_path} (variance explained: {self.pca.explained_variance_ratio_.sum():.3f})")
         return self.pca
 
-    def load_pca(self) -> Optional[PCA]:
+    def load_pca(self) -> Optional[Any]:
         """Loads fitted PCA transformer from disk."""
-        if self.pca_path.exists():
+        if joblib is not None and self.pca_path.exists():
             self.pca = joblib.load(self.pca_path)
             return self.pca
         return None
@@ -131,18 +139,19 @@ class SynopsisNLPEmbedder:
         - Archetype match and audience category
         """
         clean_text = str(synopsis).strip() if synopsis and pd.notnull(synopsis) else "Movie narrative."
-<<<<<<< HEAD
         cache_key = hashlib.md5(clean_text.encode("utf-8")).hexdigest()
         if cache_key in self._synopsis_cache:
             return self._synopsis_cache[cache_key].copy()
 
-=======
->>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         char_len, word_cnt, polarity, subj = self.extract_sentiment_and_text_stats(clean_text)
-        
-        emb_384 = self.text_model.encode(clean_text, convert_to_numpy=True)
-        archetype, arch_sim = self.classify_story_archetype(emb_384)
-        
+
+        if self.text_model is not None:
+            emb_384 = self.text_model.encode(clean_text, convert_to_numpy=True)
+            archetype, arch_sim = self.classify_story_archetype(emb_384)
+        else:
+            emb_384 = np.zeros(384, dtype=np.float32)
+            archetype, arch_sim = "General Narrative", 0.0
+
         # Determine audience category
         if "Family" in archetype or "Comedy" in archetype:
             audience = "Family & Kids"
@@ -152,16 +161,16 @@ class SynopsisNLPEmbedder:
             audience = "Four-Quadrant Blockbuster"
         else:
             audience = "General Audience"
-            
+
         if self.pca is None:
             self.load_pca()
-            
-        if self.pca is not None:
+
+        if self.pca is not None and self.text_model is not None:
             pca_16 = self.pca.transform(emb_384.reshape(1, -1))[0]
         else:
-            # Fallback zero vector if PCA not yet fitted
+            # Fallback zero vector if PCA or SentenceTransformer is unavailable
             pca_16 = np.zeros(16, dtype=np.float32)
-            
+
         result = {
             "synopsis_char_length": char_len,
             "synopsis_word_count": word_cnt,
@@ -174,9 +183,6 @@ class SynopsisNLPEmbedder:
         }
         for i, val in enumerate(pca_16):
             result[f"synopsis_pca_{i+1}"] = round(float(val), 4)
-            
-<<<<<<< HEAD
+
         self._synopsis_cache[cache_key] = result
-=======
->>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         return result

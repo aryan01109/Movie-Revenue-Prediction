@@ -8,8 +8,16 @@ Generates plain-English positive and negative driver explanations.
 from typing import Dict, Any, List, Tuple, Optional
 import numpy as np
 import pandas as pd
-import shap
-import joblib
+
+try:
+    import shap
+except ImportError:
+    shap = None
+
+try:
+    import joblib
+except ImportError:
+    joblib = None
 
 from config.settings import SIGNAL_FAMILIES, SAVED_MODELS_DIR
 
@@ -20,10 +28,12 @@ class ExplainabilityEngine:
     def __init__(self, tree_model=None, feature_columns: Optional[List[str]] = None):
         self.tree_model = tree_model
         self.feature_columns = feature_columns or []
-        self._explainer: Optional[shap.TreeExplainer] = None
+        self._explainer: Optional[Any] = None
 
     @property
-    def explainer(self) -> Optional[shap.TreeExplainer]:
+    def explainer(self) -> Optional[Any]:
+        if shap is None:
+            return None
         if self._explainer is None and self.tree_model is not None:
             try:
                 self._explainer = shap.TreeExplainer(self.tree_model)

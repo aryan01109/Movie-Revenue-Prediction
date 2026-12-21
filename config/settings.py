@@ -4,6 +4,7 @@ Production settings, file paths, thresholds, and API configurations.
 """
 
 import os
+import shutil
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -21,11 +22,26 @@ SNAPSHOTS_DIR = DATA_DIR / "snapshots"
 MODELS_DIR = ROOT_DIR / "models"
 SAVED_MODELS_DIR = MODELS_DIR / "saved_models"
 
-for directory in [DATA_DIR, RAW_DATA_DIR, PROCESSED_DATA_DIR, SNAPSHOTS_DIR, MODELS_DIR, SAVED_MODELS_DIR]:
-    directory.mkdir(parents=True, exist_ok=True)
+IS_VERCEL = bool(os.getenv("VERCEL"))
 
-# Database
-DB_PATH = DATA_DIR / "movie_intelligence.db"
+for directory in [DATA_DIR, RAW_DATA_DIR, PROCESSED_DATA_DIR, SNAPSHOTS_DIR, MODELS_DIR, SAVED_MODELS_DIR]:
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # Read-only filesystem (e.g. Vercel serverless)
+        pass
+
+# Database — copy bundled SQLite DB to writable /tmp when running on Vercel
+_SOURCE_DB_PATH = DATA_DIR / "movie_intelligence.db"
+if IS_VERCEL:
+    DB_PATH = Path("/tmp") / "movie_intelligence.db"
+    if not DB_PATH.exists() and _SOURCE_DB_PATH.exists():
+        try:
+            shutil.copy2(_SOURCE_DB_PATH, DB_PATH)
+        except OSError:
+            DB_PATH = _SOURCE_DB_PATH
+else:
+    DB_PATH = _SOURCE_DB_PATH
 SQLITE_URL = f"sqlite:///{DB_PATH}"
 
 # Target definitions
