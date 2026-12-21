@@ -1,0 +1,99 @@
+/* ============================================================
+   MRIA — Responsive Layout & Mobile Navigation (responsive.css)
+   ============================================================ */
+
+/* Mobile Hamburger Toggle */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 26px;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1100;
+  padding: 0;
+  border: none;
+}
+
+.nav-hamburger span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: var(--text);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-base);
+}
+
+.nav-hamburger.is-open span:nth-child(1) {
+  transform: translateY(9px) rotate(45deg);
+}
+
+.nav-hamburger.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-hamburger.is-open span:nth-child(3) {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+/* Mobile Drawer */
+@media (max-width: 992px) {
+  .nav-hamburger {
+    display: flex;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 280px;
+    height: 100vh;
+    background: rgba(13, 13, 20, 0.98);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-left: 1px solid var(--border);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 80px var(--sp-6) var(--sp-8);
+    gap: var(--sp-3);
+    transition: right var(--transition-base);
+    z-index: 1050;
+    overflow-y: auto;
+  }
+
+  .nav-links.is-open {
+    right: 0;
+  }
+
+  .nav-link {
+    width: 100%;
+    font-size: var(--fs-md);
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--radius-md);
+  }
+
+  .bg-wall-viewport {
+    transform: rotate(-10deg) scale(1.1);
+  }
+
+  .bg-wall-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .bg-wall-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .wall-controls {
+    bottom: var(--sp-2);
+    right: var(--sp-2);
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
+
+  h1 { font-size: var(--fs-3xl); }
+  h2 { font-size: var(--fs-2xl); }
+}

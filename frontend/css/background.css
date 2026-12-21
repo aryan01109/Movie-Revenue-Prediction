@@ -1,0 +1,278 @@
+/* ==========================================================================
+   MOVIE REVENUE INTELLIGENCE AI (MRIA)
+   background.css — Tilted 3D Movie Poster Wall Background & Overlays
+   ========================================================================== */
+
+:root {
+  /* ─── 3D Grid Geometry Tuning Variables (Spec: -8° to -12° rotation) ─── */
+  --bg-perspective:        1400px;
+  --bg-rotate-x:           8deg;
+  --bg-rotate-z:           -10deg;   /* Spec: rotated about -8° to -12° */
+  --bg-skew-y:             0deg;
+  --bg-scale:              1.18;
+  --bg-drift-duration:     70s;
+
+  /* ─── Dense Collage Dimensions (8 cols with variable sizing) ────────── */
+  --bg-cols:               8;
+  --bg-rows:               6;
+  --bg-tile-width:         175px;
+  --bg-tile-height:        255px;
+  --bg-tile-gap:           14px;
+  --bg-tile-radius:        8px;
+
+  /* ─── Dark Atmosphere Overlays (Spec: rgba(8,8,12,0.75) + vignette) ──── */
+  --bg-dark-overlay:       rgba(8, 8, 12, 0.75);
+}
+
+/* ─── Fixed Full-Screen Container ───────────────────────────────────────── */
+#bg-poster-wall {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--bg);
+  contain: strict;
+}
+
+/* ─── Scaled Viewport for 3D Transform ──────────────────────────────────── */
+.bg-wall-viewport {
+  position: absolute;
+  inset: -30% -25% -30% -25%;
+  width: 150%;
+  height: 160%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* ─── The Tilted, Overlapping Grid ──────────────────────────────────────── */
+.bg-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--bg-cols), var(--bg-tile-width));
+  grid-auto-rows: var(--bg-tile-height);
+  gap: var(--bg-tile-gap);
+  transform: perspective(var(--bg-perspective))
+             rotateX(var(--bg-rotate-x))
+             rotateZ(var(--bg-rotate-z))
+             scale(var(--bg-scale));
+  transform-origin: 50% 50%;
+  will-change: transform;
+  filter: blur(2.5px); /* Spec: Apply a slight blur (2–3px) */
+  animation: bgWallSlowDrift var(--bg-drift-duration) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+}
+
+/* Paused State */
+body.animations-paused .bg-wall-grid,
+#bg-poster-wall.animations-paused .bg-wall-grid {
+  animation-play-state: paused !important;
+}
+
+/* ─── Slow Diagonal Parallax Drift Animation ────────────────────────────── */
+@keyframes bgWallSlowDrift {
+  0% {
+    transform: perspective(var(--bg-perspective))
+               rotateX(var(--bg-rotate-x))
+               rotateZ(var(--bg-rotate-z))
+               scale(var(--bg-scale))
+               translate3d(0, 0, 0);
+  }
+  50% {
+    transform: perspective(var(--bg-perspective))
+               rotateX(calc(var(--bg-rotate-x) + 1.5deg))
+               rotateZ(calc(var(--bg-rotate-z) - 0.5deg))
+               scale(calc(var(--bg-scale) + 0.02))
+               translate3d(-35px, 25px, 0);
+  }
+  100% {
+    transform: perspective(var(--bg-perspective))
+               rotateX(var(--bg-rotate-x))
+               rotateZ(var(--bg-rotate-z))
+               scale(var(--bg-scale))
+               translate3d(-60px, 45px, 0);
+  }
+}
+
+/* ─── Individual Poster Tile with Multi-Size Variations ────────────────── */
+.bg-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--bg-tile-radius);
+  overflow: hidden;
+  background: #111118;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  backface-visibility: hidden;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Different sizes in overlapping collage */
+.bg-tile.size-lg {
+  grid-column: span 2;
+  grid-row: span 2;
+  z-index: 3;
+  transform: scale(1.03);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+}
+
+.bg-tile.size-tall {
+  grid-row: span 2;
+  z-index: 2;
+  transform: scale(1.02);
+}
+
+.bg-tile.size-wide {
+  grid-column: span 2;
+  z-index: 2;
+  transform: scale(1.02);
+}
+
+.bg-tile.size-overlap {
+  margin: -6px;
+  z-index: 4;
+}
+
+/* Tile Poster Image Layer */
+.bg-tile-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  backface-visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bg-tile-img.current {
+  opacity: 0.9;
+  z-index: 1;
+  transition: opacity 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bg-tile-img.next {
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bg-tile.swapping .bg-tile-img.current {
+  opacity: 0;
+}
+
+.bg-tile.swapping .bg-tile-img.next {
+  opacity: 0.9;
+}
+
+/* ─── Atmospheric Dark Overlays (Spec: rgba(8,8,12,0.75) + radial vignette) ── */
+.bg-wall-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Base Uniform Dark Wash */
+.bg-overlay-dark {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg-dark-overlay); /* Spec: rgba(8,8,12,0.75) */
+}
+
+/* Radial Vignette */
+.bg-overlay-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(8, 8, 12, 0.25) 20%,
+    rgba(8, 8, 12, 0.75) 65%,
+    rgba(8, 8, 12, 0.96) 100%
+  );
+}
+
+/* Bottom Reading Gradient */
+.bg-overlay-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 35vh;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(8, 8, 12, 0.6) 50%,
+    rgba(8, 8, 12, 0.98) 100%
+  );
+}
+
+/* Subtle Film Grain */
+.bg-wall-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  z-index: 6;
+}
+
+/* ─── Bottom-Left "Pause Animations" Pill Button (Spec) ─────────────────── */
+.pause-animations-pill {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: var(--z-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgba(20, 20, 26, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.pause-animations-pill:hover {
+  background: rgba(30, 30, 40, 0.95);
+  border-color: rgba(255, 45, 85, 0.4);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 45, 85, 0.25);
+}
+
+.pause-animations-pill.is-paused {
+  background: rgba(255, 45, 85, 0.18);
+  border-color: var(--accent);
+  color: #ff6b8b;
+}
+
+.pause-animations-pill .pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  transition: background-color 0.2s ease;
+}
+
+.pause-animations-pill.is-paused .pill-dot {
+  background-color: #888899;
+  box-shadow: none;
+}

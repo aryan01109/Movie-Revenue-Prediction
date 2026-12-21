@@ -1,0 +1,178 @@
+/* ============================================================
+   MOVIE REVENUE INTELLIGENCE AI — Animations (animations.css)
+   ============================================================ */
+
+/* ─── Ken Burns (Hero backdrop zoom) ────────────────────── */
+@keyframes ken-burns-in {
+  from { transform: scale(1);    opacity: 0.8; }
+  to   { transform: scale(1.08); opacity: 1;   }
+}
+
+@keyframes ken-burns-out {
+  from { transform: scale(1.08); opacity: 1;   }
+  to   { transform: scale(1.15); opacity: 0.6; }
+}
+
+.hero-backdrop.ken-burns-in {
+  animation: ken-burns-in 6.5s var(--ease-out) both;
+}
+
+.hero-backdrop.ken-burns-out {
+  animation: ken-burns-out 0.9s var(--ease-in) both;
+}
+
+/* ─── Page Fade ──────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
+}
+
+.fade-in  { animation: fade-in  var(--dur-slow) var(--ease-out) both; }
+.fade-out { animation: fade-out var(--dur-normal) var(--ease-in) both; }
+
+/* ─── Poster Card Flip (rotation animation) ─────────────── */
+@keyframes card-flip-out {
+  0%   { transform: perspective(600px) rotateY(0deg);      opacity: 1; }
+  50%  { transform: perspective(600px) rotateY(90deg);     opacity: 0; }
+  100% { transform: perspective(600px) rotateY(90deg);     opacity: 0; }
+}
+
+@keyframes card-flip-in {
+  0%   { transform: perspective(600px) rotateY(-90deg);    opacity: 0; }
+  50%  { transform: perspective(600px) rotateY(-90deg);    opacity: 0; }
+  100% { transform: perspective(600px) rotateY(0deg);      opacity: 1; }
+}
+
+.poster-img.flip-out { animation: card-flip-out var(--dur-slow) var(--ease-in) forwards; }
+.poster-img.flip-in  { animation: card-flip-in  var(--dur-slow) var(--ease-out) forwards; }
+
+/* ─── Cross-Fade (alternative to flip) ──────────────────── */
+@keyframes cross-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes cross-fade-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.poster-img.xfade-out { animation: cross-fade-out var(--dur-slow) var(--ease-in) forwards; }
+.poster-img.xfade-in  { animation: cross-fade-in  var(--dur-slow) var(--ease-out) forwards; }
+
+/* ─── Wall Tile Pop ──────────────────────────────────────── */
+@keyframes tile-pop {
+  0%   { transform: scale(0.9); opacity: 0; }
+  60%  { transform: scale(1.02); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.wall-cell.updating img {
+  animation: tile-pop var(--dur-slow) var(--ease-spring) forwards;
+}
+
+/* ─── Row Slide In ───────────────────────────────────────── */
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.row-section {
+  opacity: 0;
+}
+
+.row-section.visible {
+  animation: slide-in-right var(--dur-slow) var(--ease-out) forwards;
+}
+
+/* ─── Number Counter ─────────────────────────────────────── */
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.counter-value { animation: count-up var(--dur-normal) var(--ease-out) both; }
+
+/* ─── Shimmer Wipe (hero text) ───────────────────────────── */
+@keyframes shimmer-wipe {
+  from { background-position: -200% center; }
+  to   { background-position: 200% center; }
+}
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--clr-text) 40%,
+    var(--clr-gold) 50%,
+    var(--clr-text) 60%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-wipe 3s linear infinite;
+}
+
+/* ─── Glow Pulse (accent elements) ──────────────────────── */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 10px var(--clr-accent-glow); }
+  50%       { box-shadow: 0 0 24px var(--clr-accent-glow), 0 0 48px var(--clr-accent-glow); }
+}
+
+.glow-pulse { animation: glow-pulse 2.5s ease-in-out infinite; }
+
+/* ─── Gradient Border ────────────────────────────────────── */
+@keyframes border-rotate {
+  from { --border-angle: 0turn; }
+  to   { --border-angle: 1turn; }
+}
+
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0turn;
+  inherits: false;
+}
+
+.gradient-border {
+  border: 1px solid transparent;
+  background: 
+    linear-gradient(var(--clr-surface-2), var(--clr-surface-2)) padding-box,
+    conic-gradient(from var(--border-angle), var(--clr-accent), var(--clr-gold), var(--clr-accent)) border-box;
+  animation: border-rotate 4s linear infinite;
+}
+
+/* ─── Hero Content Reveal ────────────────────────────────── */
+@keyframes hero-reveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-slide.active .hero-meta    { animation: hero-reveal 0.6s 0.1s var(--ease-out) both; }
+.hero-slide.active .hero-title   { animation: hero-reveal 0.7s 0.2s var(--ease-out) both; }
+.hero-slide.active .hero-synopsis{ animation: hero-reveal 0.7s 0.35s var(--ease-out) both; }
+.hero-slide.active .hero-buttons { animation: hero-reveal 0.7s 0.5s var(--ease-out) both; }
+
+/* ─── Rotation Stagger (used by JS) ─────────────────────── */
+/* Utility classes set via JS for stagger delays */
+.stagger-1  { animation-delay: 0.1s !important; }
+.stagger-2  { animation-delay: 0.2s !important; }
+.stagger-3  { animation-delay: 0.3s !important; }
+.stagger-4  { animation-delay: 0.4s !important; }
+.stagger-5  { animation-delay: 0.5s !important; }
+
+/* ─── Sparkline pulse (watchlist cards) ─────────────────── */
+@keyframes sparkline-draw {
+  from { stroke-dashoffset: 200; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.sparkline-path {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: sparkline-draw 1.2s var(--ease-out) forwards;
+}
