@@ -8,7 +8,10 @@ and extracts sentiment, story archetypes, and audience categories.
 
 from pathlib import Path
 import re
+<<<<<<< HEAD
 import hashlib
+=======
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
 from typing import Dict, Any, List, Optional, Tuple, Union
 import joblib
 import numpy as np
@@ -46,7 +49,10 @@ class SynopsisNLPEmbedder:
         self.pca: Optional[PCA] = None
         self.pca_path = SAVED_MODELS_DIR / "synopsis_pca.joblib"
         self._archetype_embeddings: Optional[Dict[str, np.ndarray]] = None
+<<<<<<< HEAD
         self._synopsis_cache: Dict[str, Dict[str, Any]] = {}
+=======
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
 
     @property
     def text_model(self) -> SentenceTransformer:
@@ -125,10 +131,13 @@ class SynopsisNLPEmbedder:
         - Archetype match and audience category
         """
         clean_text = str(synopsis).strip() if synopsis and pd.notnull(synopsis) else "Movie narrative."
+<<<<<<< HEAD
         cache_key = hashlib.md5(clean_text.encode("utf-8")).hexdigest()
         if cache_key in self._synopsis_cache:
             return self._synopsis_cache[cache_key].copy()
 
+=======
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         char_len, word_cnt, polarity, subj = self.extract_sentiment_and_text_stats(clean_text)
         
         emb_384 = self.text_model.encode(clean_text, convert_to_numpy=True)
@@ -166,5 +175,8 @@ class SynopsisNLPEmbedder:
         for i, val in enumerate(pca_16):
             result[f"synopsis_pca_{i+1}"] = round(float(val), 4)
             
+<<<<<<< HEAD
         self._synopsis_cache[cache_key] = result
+=======
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         return result

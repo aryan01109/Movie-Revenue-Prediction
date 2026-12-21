@@ -125,12 +125,16 @@ class TrivialBudgetBaseline:
         self.multiplier = float(np.median(y_usd / np.clip(budgets, 100_000, None)))
 
     def predict(self, X: pd.DataFrame) -> np.ndarray:
+<<<<<<< HEAD
         if "budget_adj" in X.columns:
             budgets = X["budget_adj"].values
         elif "budget" in X.columns:
             budgets = X["budget"].values
         else:
             budgets = np.full(len(X), 50_000_000.0)
+=======
+        budgets = X["budget_adj"].values
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         pred_usd = budgets * self.multiplier
         return np.log1p(np.clip(pred_usd, 0, None))
 
@@ -183,9 +187,14 @@ class Stage1BaseEnsemble:
                 self.nn_model.eval()
             if (directory / "trivial_baseline.joblib").exists():
                 self.trivial_model = joblib.load(directory / "trivial_baseline.joblib")
+<<<<<<< HEAD
             loaded_any = any(m is not None for m in (self.xgb_model, self.lgb_model, self.nn_model))
             self.is_fitted = loaded_any
             return loaded_any
+=======
+            self.is_fitted = True
+            return True
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
         except Exception as e:
             print(f"Error loading models from {directory}: {e}")
             return False

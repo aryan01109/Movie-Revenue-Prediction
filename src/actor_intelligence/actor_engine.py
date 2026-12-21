@@ -22,7 +22,10 @@ class ActorIntelligenceEngine:
     def __init__(self, historical_df: Optional[pd.DataFrame] = None, default_prior_rev: float = 120_000_000.0):
         self.historical_df = historical_df
         self.default_prior_rev = default_prior_rev
+<<<<<<< HEAD
         self._global_median_rev = 70_000_000.0
+=======
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
 
     def _get_time_aware_global_stats(self, cutoff_date: pd.Timestamp):
         """Calculates global benchmarks using ONLY films released strictly before cutoff_date."""
@@ -183,7 +186,11 @@ class ActorIntelligenceEngine:
             all_hit_rates = [lead_metrics["lead_actor_hit_rate"]] + [m["lead_actor_hit_rate"] for m in sup_metrics_list]
             cast_avg_success = float(np.mean(all_hit_rates))
         else:
+<<<<<<< HEAD
             supporting_cast_strength = getattr(self, "_global_median_rev", 70_000_000.0)
+=======
+            supporting_cast_strength = self._global_median_rev
+>>>>>>> 712e0b2a6ff1ebcc019c0436ed6380bb6418ff34
             cast_avg_success = lead_metrics["lead_actor_hit_rate"]
             
         lead_metrics["supporting_cast_strength"] = round(supporting_cast_strength, 2)
